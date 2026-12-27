@@ -1,18 +1,15 @@
 // Square-wave blips. Nothing plays until the first tap, as browsers require.
 
-let context;
-let on = readPreference();
+import { store } from './store.js';
 
-function readPreference() {
-  try { return localStorage.getItem('oxillion-sound') !== 'off'; } catch { return true; }
-}
+let context;
+let on = store.get('sound') !== false;
 
 export const soundOn = () => on;
 
 export function toggleSound() {
   on = !on;
-  try { localStorage.setItem('oxillion-sound', on ? 'on' : 'off'); } catch { /* private browsing */ }
-  return on;
+  store.set('sound', on);
 }
 
 function notes(sequence, { type = 'square', volume = 0.04, step = 0.08 } = {}) {

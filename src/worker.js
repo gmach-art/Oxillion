@@ -1,6 +1,6 @@
 import { QUESTIONS } from './questions.js';
 import { validateSubmission, findPersonalData } from './privacy.js';
-import { oxfordDate, pickDaily, puzzleNumber, normalise, TIER_BY_ID, MAX_POINTS } from '../public/js/engine.js';
+import { oxfordDate, pickDaily, puzzleNumber, normalise, TIER_BY_ID, MAX_POINTS, COLLEGES } from '../public/js/engine.js';
 
 const MAX_PENDING = 500;
 const MAX_BODY_BYTES = 32_000;
@@ -21,6 +21,8 @@ export default {
     try {
       if (pathname === '/api/daily' && request.method === 'GET') return await getDaily(env);
       if (pathname === '/api/scores' && request.method === 'POST') return await tallyScore(request, env);
+      if (pathname === '/api/colleges' && request.method === 'GET') return json(await collegeBoard(env));
+      if (pathname === '/api/colleges' && request.method === 'POST') return await joinCollege(request, env);
       if (pathname === '/api/submissions' && request.method === 'POST') return await submit(request, env);
       if (pathname.startsWith('/api/review/')) return await review(request, env, pathname);
       return fail(404, 'Not found');
@@ -74,13 +76,17 @@ async function listCommunity(env) {
 
 const BUCKETS = 28; // 25 points each
 
-async function tallyScore(request, env) {
+async function readScore(request, env) {
   const key = request.headers.get('cf-connecting-ip') ?? 'local';
-  if (!(await env.SCORE_LIMIT.limit({ key })).success) return fail(429, 'Slow down a moment, then try again.');
-  const { date, points } = (await readJson(request)) ?? {};
-  if (date !== oxfordDate()) return fail(400, "That ride isn't today's");
-  if (!Number.isInteger(points) || points < 0 || points > MAX_POINTS || points % 5) return fail(400, 'Invalid score');
+  if (!(await env.SCORE_LIMIT.limit({ key })).success) throw new BadRequest(429, 'Slow down a moment, then try again.');
+  const { date, points, college } = (await readJson(request)) ?? {};
+  if (date !== oxfordDate()) throw new BadRequest(400, "That ride isn't today's");
+  if (!Number.isInteger(points) || points < 0 || points > MAX_POINTS || points % 5) throw new BadRequest(400, 'Invalid score');
+  return { date, points, college };
+}
 
+async function tallyScore(request, env) {
+  const { date, points } = await readScore(request, env);
   await env.DB.prepare(`INSERT INTO scores (date, points, riders) VALUES (?, ?, 1)
     ON CONFLICT (date, points) DO UPDATE SET riders = riders + 1`).bind(date, points).run();
   const { results } = await env.DB.prepare('SELECT points, riders FROM scores WHERE date = ?').bind(date).all();
@@ -92,6 +98,30 @@ async function tallyScore(request, env) {
     if (row.points < points) spread.below += row.riders;
   }
   return json(spread);
+}
+
+/* ---- College leaderboard ------------------------------------------------- */
+
+// Below this, an average could give away one person's score, so it stays hidden.
+const MIN_RIDERS = 3;
+
+async function joinCollege(request, env) {
+  const { date, points, college } = await readScore(request, env);
+  if (!COLLEGES.includes(college)) return fail(400, 'Pick a college from the list');
+  await env.DB.prepare(`INSERT INTO college_scores (date, college, riders, points) VALUES (?, ?, 1, ?)
+    ON CONFLICT (date, college) DO UPDATE SET riders = riders + 1, points = points + excluded.points`)
+    .bind(date, college, points).run();
+  return json(await collegeBoard(env));
+}
+
+async function collegeBoard(env) {
+  const query = (where) => `SELECT college, SUM(riders) AS riders, ROUND(SUM(points) * 1.0 / SUM(riders)) AS average
+    FROM college_scores ${where} GROUP BY college HAVING SUM(riders) >= ${MIN_RIDERS} ORDER BY average DESC, riders DESC, college`;
+  const [today, allTime] = await env.DB.batch([
+    env.DB.prepare(query('WHERE date = ?')).bind(oxfordDate()),
+    env.DB.prepare(query('')),
+  ]);
+  return { today: today.results, allTime: allTime.results };
 }
 
 /* ---- Public submissions -------------------------------------------------- */

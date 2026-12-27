@@ -63,15 +63,15 @@ function pendingCard(item) {
     }),
   });
   const card = el('article', { className: 'panel' },
-    el('p', { className: 'eyebrow' }, `Received ${item.created_on}`),
+    el('p', { className: 'kicker' }, `Received ${item.created_on}`),
     el('label', {}, 'Prompt', prompt),
     ...(item.note ? [el('p', {}, `Note: ${item.note}`)] : []),
     el('label', {}, 'Answers and ranks'),
     rows,
-    el('button', { type: 'button', className: 'chip-link', onclick: () => rows.append(answerRow('', 'dphil')) }, '+ Add answer'),
+    el('button', { type: 'button', className: 'plate', onclick: () => rows.append(answerRow('', 'dphil')) }, '+ Add answer'),
     el('div', { className: 'buttons' },
-      el('button', { type: 'button', className: 'action pink', onclick: act(approve, 'Approved. It joins the pool from the next new ride.') }, 'Approve'),
-      el('button', { type: 'button', className: 'action plain', onclick: act(() => call('DELETE', `submissions/${item.id}`), 'Rejected and deleted.') }, 'Reject + delete')));
+      el('button', { type: 'button', className: 'btn small', onclick: act(approve, 'Approved. It joins the pool from the next new ride.') }, 'Approve'),
+      el('button', { type: 'button', className: 'btn small danger', onclick: act(() => call('DELETE', `submissions/${item.id}`), 'Rejected and deleted.') }, 'Reject + delete')));
   return card;
 }
 
@@ -81,7 +81,7 @@ function liveCard(question) {
     el('div', { className: 'body' },
       el('p', {}, question.answers.map((a) => `${a.name} (${TIERS.find((t) => t.id === a.tier).label})`).join(', ')),
       el('button', {
-        type: 'button', className: 'chip-link', textContent: 'Remove from the game',
+        type: 'button', className: 'plate', textContent: 'Remove from the game',
         onclick: async () => {
           if (!confirm(`Remove "${question.prompt}" from future rides?`)) return;
           try { await call('DELETE', `questions/${question.id}`); await load(); } catch (error) { say(error.message, 'bad'); }

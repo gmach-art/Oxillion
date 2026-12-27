@@ -231,6 +231,43 @@ const roadLayer = () => layer(96, ART_HEIGHT - ROAD_TOP, (p, w, h) => {
   p.rect(58, 24, 26, 2, P.kerb);
 });
 
+const FOREGROUND_HEIGHT = 130;
+
+/** The near side of the street: kerb, pavement, then meadow down to the bottom edge. */
+const vergeLayer = () => layer(210, FOREGROUND_HEIGHT, (p, w, h) => {
+  p.rect(0, 0, w, 2, P.kerb);
+  p.rect(0, 2, w, 9, P.pavement);
+  for (let i = 0; i < w; i += 15) p.rect(i, 2, 1, 9, `${P.stoneDark}66`);
+  p.rect(0, 11, w, h, '#4f8a4a');
+  p.rect(0, 11, w, 2, '#6fab5c');
+  for (let i = 0; i < 130; i++) {
+    const x = (i * 47) % w;
+    const y = 15 + ((i * 31) % (h - 18));
+    p.rect(x, y, 2, 1, '#6fab5c');
+    p.rect(x + 1, y + 1, 1, 2, '#3c6e3d');
+  }
+  for (let i = 0; i < 26; i++) {
+    const x = (i * 67 + 9) % w;
+    const y = 18 + ((i * 43) % (h - 24));
+    p.rect(x - 1, y, 3, 1, i % 3 ? '#ffffff' : '#ffd94a');
+    p.rect(x, y - 1, 1, 3, i % 3 ? '#ffffff' : '#ffd94a');
+    p.rect(x, y, 1, 1, '#f5b82e');
+  }
+});
+
+/** Cow parsley swaying past in the extreme foreground. */
+const parsleyLayer = () => layer(260, FOREGROUND_HEIGHT, (p) => {
+  for (const [x, height] of [[14, 58], [22, 44], [96, 66], [104, 50], [168, 40], [214, 60], [226, 48]]) {
+    const top = FOREGROUND_HEIGHT - height;
+    p.rect(x, top, 1, height, '#2f5a35');
+    for (const [dx, dy] of [[-5, 6], [5, 9]]) p.line(x, top + dy + 4, x + dx, top + dy, '#2f5a35');
+    for (const [dx, dy] of [[0, 0], [-5, 5], [5, 8]]) {
+      p.rect(x + dx - 3, top + dy, 7, 2, '#f3f5ea');
+      p.rect(x + dx - 2, top + dy - 1, 5, 1, '#ffffff');
+    }
+  }
+});
+
 /* ---- Rider --------------------------------------------------------------- */
 
 /** Draws the student with the back wheel's contact point at (x, ground). */
@@ -324,7 +361,7 @@ function drawMallard(p, x, y, time) {
 
 /**
  * Animate the street on a full-bleed canvas.
- * `onFrame({ metres, toScreen, riderX, groundY })` lets the page pin its own
+ * `onFrame({ metres, toScreen, riderX, roadY })` lets the page pin its own
  * text to positions along the road.
  */
 export function createScene(canvas, onFrame = () => {}) {
@@ -338,6 +375,8 @@ export function createScene(canvas, onFrame = () => {}) {
   }));
   const { street, lights } = streetLayers();
   const road = roadLayer();
+  const verge = vergeLayer();
+  const parsley = parsleyLayer();
   const streetCtx = document.createElement('canvas').getContext('2d');
   const state = { metres: 0, target: 0, speed: 0, cruise: 1, drift: 0, lift: 0, liftTarget: 0, mortarboard: false };
   let width = 0;
@@ -346,9 +385,9 @@ export function createScene(canvas, onFrame = () => {}) {
   let last = 0;
 
   function resize() {
-    const { width: w, height: h } = canvas.getBoundingClientRect();
+    const { width: w, height: h } = canvas.parentElement.getBoundingClientRect();
     if (!w || !h) return;
-    scale = Math.max(w < 340 ? 2 : 3, Math.round(Math.min(w / 320, h / 200)));
+    scale = Math.max(w < 340 ? 2 : 3, Math.floor(Math.min(w / 300, h / 230)));
     width = canvas.width = Math.ceil(w / scale);
     height = canvas.height = Math.ceil(h / scale);
     canvas.style.width = `${width * scale}px`;
@@ -423,9 +462,10 @@ export function createScene(canvas, onFrame = () => {}) {
     }
     // Street and road go through a buffer so the evening tint never touches the sky.
     tile(street, travelled, top, streetCtx);
-    streetCtx.fillStyle = P.road;
+    tile(road, travelled, top + ROAD_TOP, streetCtx);
+    streetCtx.fillStyle = '#4f8a4a';
     streetCtx.fillRect(0, top + ART_HEIGHT, width, height);
-    tile(road, travelled * 1.15, top + ROAD_TOP, streetCtx);
+    tile(verge, travelled * 1.15, top + ART_HEIGHT, streetCtx);
     const [r, g, blue, alpha] = mix(a.tint, b.tint, t);
     streetCtx.globalCompositeOperation = 'source-atop';
     streetCtx.fillStyle = `rgba(${r | 0},${g | 0},${blue | 0},${alpha})`;
@@ -436,13 +476,16 @@ export function createScene(canvas, onFrame = () => {}) {
     tile(lights, travelled, top);
     ctx.globalAlpha = 1;
 
-    const riderX = Math.round(width * (width < 200 ? 0.3 : 0.4)) - 18;
+    const riderX = Math.round(width * (width < 200 ? 0.34 : 0.3)) - 18;
     const ground = top + ROAD_TOP + 21;
     drawRider(ctx, riderX, ground, still.matches ? 0 : time, { speed: state.speed, mortarboard: state.mortarboard });
+    if (state.lift > 160) { // only on the title screen, where there is room beneath the road
+      tile(parsley, travelled * 1.6, height - FOREGROUND_HEIGHT + 22);
+    }
     onFrame({
       metres: state.metres,
       riderX: (riderX + 18) * scale,
-      groundY: (top + ROAD_TOP) * scale,
+      roadY: (top + ART_HEIGHT) * scale,
       toScreen: (metres) => (riderX + 18 + (metres - state.metres) * PIXELS_PER_METRE) * scale,
     });
   }

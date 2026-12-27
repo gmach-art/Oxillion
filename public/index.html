@@ -3,155 +3,154 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>Oxillion · the daily ride</title>
-  <meta name="description" content="Seven Oxford prompts a day, same for everyone. Rare answers ride further. One in an Oxillion.">
+  <title>Oxillion · the daily Oxford trivia game</title>
+  <meta name="description" content="Oxillion is a free daily Oxford trivia game. Seven prompts, 25 seconds each: the rarer your answer, the further you ride. A new set every day.">
   <meta name="theme-color" content="#050a14">
   <link rel="icon" href="icon.svg" type="image/svg+xml">
   <link rel="preload" href="fonts/vt323-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="style.css">
   <script type="module" src="js/main.js"></script>
 </head>
-<body data-phase="loading">
-  <div class="stage">
+<body data-phase="title">
+  <div id="stage">
     <canvas id="scene" aria-hidden="true"></canvas>
-    <div id="roadside" aria-hidden="true"></div>
     <div class="vignette"></div>
-    <div class="crt"></div>
+    <div id="captions" aria-hidden="true"></div>
+    <div id="marks" aria-hidden="true"></div>
   </div>
 
-  <button id="menu-button" class="corner corner-left" type="button" aria-label="Open menu">☰</button>
-  <button id="sound-button" class="corner corner-right" type="button" aria-label="Sound" aria-pressed="true">♪</button>
-
-  <header class="hud">
-    <div class="pod"><div class="label">Distance</div><div id="distance" class="num distance">0m</div></div>
-    <div class="hud-mid"><div id="dots" class="dots"></div><div id="prompt-count" class="prompt-count"></div></div>
-    <div class="pod right"><div class="label">Score</div><div id="score" class="num score">0</div></div>
+  <header id="hud">
+    <div class="panel stat"><span class="lbl">Distance</span><span id="distance" class="val cyan">0m</span></div>
+    <div id="progress"><div id="pips"></div><span id="prompt-count"></span></div>
+    <div class="panel stat right"><span class="lbl">Score</span><span id="score" class="val pink">0</span></div>
   </header>
+  <aside id="ruler" aria-hidden="true"><div id="ruler-track"></div></aside>
+
+  <div class="utility">
+    <button id="sound-button" class="square" type="button" aria-label="Sound" aria-pressed="true">♪</button>
+    <button id="help-button" class="square" type="button" aria-label="How to play" data-open="howto">?</button>
+  </div>
 
   <main>
-    <section class="surface">
-      <h1 id="title" class="title" aria-label="Oxillion"></h1>
-      <p class="tagline">The daily ride</p>
-      <p id="subline" class="subline">7 prompts · 25 seconds each · rarer answers ride further</p>
-    </section>
-
-    <section id="card" class="card notched" hidden>
-      <div id="card-round" class="rnd"></div>
-      <h2 id="card-prompt" class="prompt"></h2>
-      <div class="hint">▶ rarer answers ride further ▶</div>
-    </section>
-
-    <section id="landed" class="landed" hidden aria-live="polite">
-      <div id="landed-icon" class="icon"></div>
-      <div id="landed-tier" class="tname"></div>
-      <div id="landed-answer" class="tans"></div>
-      <div id="landed-points" class="tpts"></div>
-      <div id="landed-blurb" class="tsub"></div>
-    </section>
-
-    <section class="intro">
-      <div class="inner">
-        <details class="howto">
-          <summary>How to play</summary>
-          <ul>
-            <li>7 Oxford prompts a day. Same for everyone.</li>
-            <li>25 seconds to name one thing.</li>
-            <li>Rare answers score big. Obvious ones stall at the lights.</li>
-            <li>The pick that feels clever? The whole Union thought of it too.</li>
-            <li>Every point rides you 10 metres. 700 is the end of the road.</li>
-            <li>One ride per day. No resits.</li>
-          </ul>
-        </details>
-        <button class="feature" type="button" data-open="submit">
-          <span class="tag">Know your Oxford?</span>
-          <span class="feature-icon" data-tier-icon="undergrad"></span>Submit a question
-        </button>
-        <button id="begin" class="big-button" type="button" disabled>▶ Begin ride ▶</button>
-        <div class="meta"><span id="ride-number">Loading…</span><button type="button" class="chip-link" data-open="about">About + privacy</button></div>
+    <section id="title-screen">
+      <div class="title-block">
+        <h1>Oxillion</h1>
+        <p class="sub">The daily ride</p>
+        <p class="tag"><span>7 prompts · 25 seconds each · rarer answers ride you further</span></p>
       </div>
-    </section>
-
-    <div id="pill" class="pill notched" hidden></div>
-    <div id="reject" class="reject" role="status" hidden></div>
-    <div id="correction" class="correction notched" role="status" hidden></div>
-
-    <form id="dock" class="dock" autocomplete="off">
-      <div class="inner">
-        <div class="sonar"><div class="scope"><div class="sweep"></div></div><div id="time" class="digits">25</div></div>
-        <div class="input-col">
-          <input id="answer" class="answer" type="text" placeholder="type one answer…" aria-label="Your answer" maxlength="80"
-            autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="send">
-          <div class="fuse"><div id="fuse"></div></div>
+      <div class="title-bottom">
+        <div class="title-links"><button type="button" class="plate" data-open="howto">▸ How to play</button><span id="best" class="plate cyan" hidden></span></div>
+        <button id="begin" class="btn primary" type="button" disabled>▼ Kick off ▼</button>
+        <div class="title-modes">
+          <button class="btn small" type="button" data-open="submit">Submit a question +</button>
+          <button class="btn small" type="button" data-open="about">About + privacy</button>
         </div>
-        <button id="ride" class="ride-button" type="submit" disabled>Ride</button>
+        <div><span id="ride-number" class="plate">Loading…</span></div>
       </div>
+    </section>
+
+    <section id="card" class="panel" hidden>
+      <div id="card-round" class="kicker"></div>
+      <h2 id="card-prompt"></h2>
+      <div class="hint">▼ rarer answers ride you further ▼</div>
+    </section>
+    <div id="pill" class="panel pill" hidden></div>
+
+    <div id="fall" hidden></div>
+
+    <section id="landing" class="panel" hidden aria-live="polite">
+      <div class="land-head"><span id="land-icon"></span><span id="land-tier"></span></div>
+      <div id="land-answer"></div>
+      <div id="land-points"></div>
+      <div id="land-quip"></div>
+    </section>
+    <div id="next-wrap" hidden><button id="next" class="btn primary" type="button">Ride on ▶</button></div>
+
+    <form id="answer-bar" autocomplete="off">
+      <div id="answer-status" role="status"></div>
+      <div id="ring" aria-hidden="true">
+        <svg viewBox="0 0 44 44"><circle class="track" cx="22" cy="22" r="18"/><circle id="ring-arc" class="arc" cx="22" cy="22" r="18" transform="rotate(-90 22 22)"/></svg>
+        <span id="ring-number">25</span>
+      </div>
+      <div class="field">
+        <input id="answer" type="text" maxlength="80" placeholder="type one answer…" aria-label="Your answer"
+          autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="go">
+        <div class="timebar"><i id="timebar"></i></div>
+      </div>
+      <button id="ride" class="btn danger" type="submit" disabled>Ride</button>
     </form>
 
-    <div id="next-wrap" class="next-wrap" hidden><button id="next" class="big-button small" type="button">Ride on ▶</button></div>
-
-    <section id="done" class="results" hidden>
-      <div class="done-inner">
-        <header class="done-head"><span class="done-title">Oxillion</span><span id="done-number"></span></header>
-        <div class="done-score"><span id="done-points"></span><span id="done-metres"></span><span id="done-icon" class="done-icon"></span></div>
-        <p id="done-rank" class="done-rank"></p>
-        <svg id="curve" class="curve" viewBox="0 0 700 170" role="img" aria-label="How today's scores are spread"></svg>
-        <p id="percentile" class="percentile"></p>
-
-        <h3 class="rule"><span>Ride log <small>higher = rarer</small></span></h3>
-        <div id="log" class="log"></div>
-
-        <h3 class="rule"><span>The class list</span></h3>
-        <table class="bands"><tbody id="bands"></tbody></table>
-
-        <button id="share" class="action pink" type="button">Copy result</button>
-        <button class="action cyan" type="button" data-open="submit">Submit a question +</button>
+    <section id="results" hidden>
+      <div class="results-inner">
+        <header class="result-header"><span class="result-brand">Oxillion</span><span id="result-number"></span></header>
+        <div class="result-score"><strong id="result-points"></strong><span id="result-metres"></span></div>
+        <div id="result-band" class="result-band"></div>
+        <p id="result-line" class="result-line"></p>
         <p id="countdown" class="countdown"></p>
 
-        <h3 class="rule"><span>The mark scheme <small>tap a round for every answer</small></span></h3>
-        <div id="scheme"></div>
-        <footer class="small-print">An unofficial fan game inspired by Krillion and Cantabrillion. Not affiliated with the University of Oxford.</footer>
+        <h3 class="rule">Today's riders</h3>
+        <svg id="curve" viewBox="0 0 448 150" role="img" aria-label="How today's scores are spread"></svg>
+        <p id="percentile" class="percentile"></p>
+
+        <h3 class="rule">College leaderboard</h3>
+        <div id="colleges"></div>
+
+        <h3 class="rule">Ride log · higher = rarer</h3>
+        <div id="log" class="log"></div>
+
+        <h3 class="rule">The class list</h3>
+        <ul id="bands" class="band-list"></ul>
+
+        <h3 class="rule">Answer review</h3>
+        <div id="review"></div>
+
+        <div class="result-actions">
+          <button id="share" class="btn small" type="button">Copy result</button>
+          <button class="btn small" type="button" data-open="submit">Submit a question</button>
+        </div>
+        <p id="result-best" class="result-best"></p>
+        <p class="small-print">An unofficial fan game inspired by Krillion and Cantabrillion. Not affiliated with the University of Oxford.</p>
       </div>
     </section>
   </main>
 
-  <dialog id="menu" class="panel" aria-labelledby="menu-title">
-    <header><div><p class="eyebrow">Oxillion</p><h2 id="menu-title">Menu</h2></div><button type="button" class="close" data-close aria-label="Close">×</button></header>
-    <p class="rule"><span>Hop on</span></p>
-    <nav>
-      <button type="button" data-close>▶ Daily ride</button>
-      <button type="button" data-open="submit">+ Submit a question</button>
-      <button type="button" data-open="about">? About + privacy</button>
-    </nav>
-    <footer>one in an oxillion.</footer>
+  <div class="crt"></div>
+
+  <dialog id="howto" class="panel" aria-labelledby="howto-title">
+    <h3 id="howto-title">How to play</h3>
+    <p>Seven prompts. Twenty-five seconds each. Type <b>one</b> answer.</p>
+    <p>Everyone gives the obvious answer, so the obvious answer scores least. The rarer your (valid) answer, the more points you score and the further you ride, from Thornhill Park &amp; Ride to the gates of All Souls and beyond.</p>
+    <ul id="tier-list" class="tier-list"></ul>
+    <p class="muted">Capitals don't matter. Small typos are accepted; for bigger ones we suggest a fix and you press enter to confirm. If an answer isn't on the list, try again while the clock runs. One ride a day.</p>
+    <button class="btn primary small" type="button" data-close>Got it</button>
   </dialog>
 
   <dialog id="submit" class="panel" aria-labelledby="submit-title">
-    <header><div><p class="eyebrow">Know your Oxford?</p><h2 id="submit-title">Submit a question</h2></div><button type="button" class="close" data-close aria-label="Close">×</button></header>
+    <h3 id="submit-title">Submit a question</h3>
     <form id="submit-form">
-      <p>Got a prompt only someone who has lived here would think of? Every one is read by a human before it can appear.</p>
+      <p>Know something about Oxford that Wikipedia doesn't? Every question is read by a human before it can appear.</p>
       <label for="q-prompt">Your prompt</label>
       <input id="q-prompt" name="prompt" type="text" maxlength="140" required placeholder="Name a kebab van in Oxford" autocomplete="off">
       <label for="q-answers">Answers, one per line <small>(3 to 60, obvious ones first)</small></label>
-      <textarea id="q-answers" name="answers" rows="6" maxlength="4900" required></textarea>
-      <label for="q-note">Anything the reviewer should know? <small>(optional)</small></label>
+      <textarea id="q-answers" name="answers" rows="5" maxlength="4900" required></textarea>
+      <label for="q-note">Note for the reviewer <small>(optional)</small></label>
       <input id="q-note" name="note" type="text" maxlength="300" autocomplete="off">
       <div class="trap" aria-hidden="true"><label>Leave this empty<input name="website" type="text" tabindex="-1" autocomplete="off"></label></div>
       <label class="check"><input id="q-confirmed" name="confirmed" type="checkbox" required>
-        <span>This is about places, traditions and public figures. It names no private individuals and includes no contact details, logins or confidential college or University information.</span></label>
-      <p class="fine">Sent without your name, email or IP address. Please don't add them.</p>
+        <span>This is about places, traditions and public figures. It names no private individuals and has no contact details, logins or confidential college or University information.</span></label>
+      <p class="muted">Sent without your name, email or IP address. Please don't add them.</p>
       <p id="submit-status" class="status" role="status"></p>
-      <button class="action pink" type="submit">Send for review</button>
+      <div class="dialog-buttons"><button class="btn small" type="button" data-close>Close</button><button class="btn danger" type="submit">Send</button></div>
     </form>
   </dialog>
 
   <dialog id="about" class="panel" aria-labelledby="about-title">
-    <header><div><p class="eyebrow">Oxillion</p><h2 id="about-title">About + privacy</h2></div><button type="button" class="close" data-close aria-label="Close">×</button></header>
-    <p>A daily trivia ride through Oxford, inspired by Krillion and Cantabrillion. It is an unofficial fan game and is not affiliated with or endorsed by the University of Oxford.</p>
-    <p class="rule"><span>Questions</span></p>
-    <p>Facts are drawn from Wikipedia, linked from each round's mark scheme after you finish. How rare an answer is remains our own judgement.</p>
-    <p class="rule"><span>Your data</span></p>
-    <p>No accounts, cookies, adverts or trackers. Today's ride is kept in this browser only. Your score joins an anonymous daily tally.</p>
-    <p>Submitted questions are stored without anything that identifies you. Text that looks like an email, phone number, postcode, link or login is refused and not saved, and rejected questions are deleted.</p>
+    <h3 id="about-title">About + privacy</h3>
+    <p>A daily trivia ride through Oxford, inspired by Krillion and Cantabrillion. It is an unofficial fan game, not affiliated with or endorsed by the University of Oxford.</p>
+    <p><b>Questions.</b> Facts are drawn from Wikipedia, linked from the answer review when you finish. How rare an answer is remains our own judgement.</p>
+    <p><b>Your data.</b> No accounts, cookies, adverts or trackers. Your ride and chosen college are remembered in this browser only. Scores join anonymous daily totals, and a college appears on the board only once three people have ridden for it.</p>
+    <p><b>Submissions.</b> Stored without anything that identifies you. Text that looks like an email, phone number, postcode, link or login is refused and not saved. Rejected questions are deleted.</p>
+    <button class="btn primary small" type="button" data-close>Got it</button>
   </dialog>
 </body>
 </html>

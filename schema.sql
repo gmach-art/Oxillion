@@ -28,3 +28,12 @@ CREATE TABLE IF NOT EXISTS scores (
   riders INTEGER NOT NULL,
   PRIMARY KEY (date, points)
 );
+
+-- Running totals per college; never individual scores.
+CREATE TABLE IF NOT EXISTS college_scores (
+  date    TEXT NOT NULL,
+  college TEXT NOT NULL,
+  riders  INTEGER NOT NULL,
+  points  INTEGER NOT NULL,
+  PRIMARY KEY (date, college)
+);

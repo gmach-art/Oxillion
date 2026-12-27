@@ -61,7 +61,9 @@ erases it. Nothing submitted is public until you approve it.
   Oxford single sign-on is refused and not saved. This is pattern matching: it cannot spot a private person's
   name, so check for those when you review.
 - IP addresses are used only for Cloudflare's in-memory rate limits. Request logging is off in `wrangler.jsonc`.
-- Scores are kept as a count per total per day.
+- Scores are kept as a count per total per day. If a player picks a college, that college's running total of riders
+  and points for the day goes up too; the choice is never linked to a person. A college shows on the leaderboard
+  only once three people have ridden for it, so one person's score is never shown on its own.
 
 ## Questions
 

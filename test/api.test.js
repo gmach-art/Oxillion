@@ -20,7 +20,7 @@ before(async () => {
 });
 after(() => platform.dispose());
 beforeEach(async () => {
-  for (const table of ['submissions', 'community_questions', 'daily', 'scores']) await env.DB.exec(`DELETE FROM ${table}`);
+  for (const table of ['submissions', 'community_questions', 'daily', 'scores', 'college_scores']) await env.DB.exec(`DELETE FROM ${table}`);
 });
 
 async function call(method, path, { body, token, bindings = env } = {}) {
@@ -116,6 +116,18 @@ test('scores: an anonymous tally with a sensible percentile', async () => {
     assert.equal((await call('POST', '/api/scores', { body: { date, points } })).status, 400);
   }
   assert.equal((await call('POST', '/api/scores', { body: { date: '2020-01-01', points: 100 } })).status, 400);
+});
+
+test('colleges: averages appear only once three people have ridden', async () => {
+  const date = oxfordDate();
+  const join = (points, college = 'Keble') => call('POST', '/api/colleges', { body: { date, points, college } });
+  await join(100);
+  assert.deepEqual((await join(200)).data, { today: [], allTime: [] });
+  const { data } = await join(300);
+  assert.deepEqual(data.today, [{ college: 'Keble', riders: 3, average: 200 }]);
+  assert.deepEqual((await call('GET', '/api/colleges')).data, data);
+  assert.equal((await join(100, 'Trinity Hall')).status, 400);
+  assert.equal((await join(101)).status, 400);
 });
 
 test('rate limits and malformed requests are handled', async () => {

@@ -31,6 +31,16 @@ export function rankFor(points) {
   return TIER_BY_ID[rank.tier];
 }
 
+/** Who you can ride for on the college leaderboard. */
+export const COLLEGES = [
+  'All Souls', 'Balliol', 'Blackfriars', 'Brasenose', 'Campion Hall', 'Christ Church', 'Corpus Christi', 'Exeter',
+  'Green Templeton', 'Harris Manchester', 'Hertford', 'Jesus', 'Keble', 'Kellogg', 'Lady Margaret Hall', 'Linacre',
+  'Lincoln', 'Magdalen', 'Mansfield', 'Merton', 'New College', 'Nuffield', 'Oriel', 'Pembroke', "Queen's",
+  "Regent's Park", 'Reuben', "St Anne's", "St Antony's", "St Catherine's", 'St Cross', 'St Edmund Hall', "St Hilda's",
+  "St Hugh's", "St John's", "St Peter's", 'Somerville', 'Trinity', 'University', 'Wadham', 'Wolfson', 'Worcester',
+  'Wycliffe Hall', 'Town, not gown',
+];
+
 /** Fold case, accents, punctuation and filler words so spelling variants compare equal. */
 export function normalise(text) {
   return String(text)

@@ -18,5 +18,8 @@ export const api = {
   daily: () => call('/api/daily'),
   /** Adds an anonymous score to today's tally and returns the spread. */
   score: (date, points) => post('/api/scores', { date, points }),
+  colleges: () => call('/api/colleges'),
+  /** Adds this score to a college's running total and returns the board. */
+  joinCollege: (date, points, college) => post('/api/colleges', { date, points, college }),
   submitQuestion: (question) => post('/api/submissions', question),
 };
