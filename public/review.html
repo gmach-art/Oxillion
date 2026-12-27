@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Oxillion · review desk</title>
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="style.css">
+  <script type="module" src="js/review.js"></script>
+</head>
+<body class="desk">
+  <main>
+    <h1>Review desk</h1>
+    <p id="message" class="status" role="status"></p>
+    <form id="login" class="panel">
+      <label for="token">Review password</label>
+      <input id="token" type="password" autocomplete="current-password" required>
+      <button class="action pink" type="submit">Open</button>
+    </form>
+    <div id="desk" hidden>
+      <h2 class="rule"><span id="pending-title">Waiting for review</span></h2>
+      <div id="pending"></div>
+      <h2 class="rule"><span>In the game</span></h2>
+      <div id="live"></div>
+    </div>
+  </main>
+</body>
+</html>
