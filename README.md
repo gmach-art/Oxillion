@@ -42,6 +42,9 @@ The game is at <http://localhost:8787> and the review desk at <http://localhost:
 
 It runs on Cloudflare Workers with a D1 database.
 
+The live site is connected to GitHub through Cloudflare's Workers Builds: each push to the production branch
+(set in the Worker under Settings → Build) deploys it. To deploy by hand instead:
+
 1. `npx wrangler login`
 2. `npx wrangler d1 create oxillion`, then put the `database_id` it prints in `wrangler.jsonc` (already set for the live site)
 3. `npm run db:remote`
