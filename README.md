@@ -43,7 +43,7 @@ The game is at <http://localhost:8787> and the review desk at <http://localhost:
 It runs on Cloudflare Workers with a D1 database.
 
 1. `npx wrangler login`
-2. `npx wrangler d1 create oxillion`, then paste the `database_id` it prints into `wrangler.jsonc`
+2. `npx wrangler d1 create oxillion`, then put the `database_id` it prints in `wrangler.jsonc` (already set for the live site)
 3. `npm run db:remote`
 4. `npx wrangler secret put REVIEW_TOKEN` and enter a long random password: this is your key to the review desk
 5. `npm run deploy`
